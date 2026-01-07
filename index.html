@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dice Roll Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .number-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .number-btn {
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 10px;
+            font-size: 1.5em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #333;
+        }
+
+        .number-btn:hover {
+            background: #f3f4f6;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .number-btn:active {
+            transform: scale(0.98);
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: #ef4444;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .reset-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .stats h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        .stat-value {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .stat-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .stat-bar-container {
+            flex: 1;
+            height: 24px;
+            background: #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            min-width: 100px;
+        }
+
+        .stat-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            transition: width 0.3s;
+            min-width: 0;
+        }
+
+        .total-rolls {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .percentage {
+            color: #888;
+            font-size: 0.9em;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .chart-title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 300px;
+            gap: 8px;
+            padding: 0 10px;
+            background: rgba(0,0,0,0.02);
+            border-radius: 10px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+            gap: 8px;
+        }
+
+        .chart-bar-fill {
+            width: 80%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px 8px 0 0;
+            transition: height 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        .chart-bar-count {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+            padding-top: 5px;
+        }
+
+        .chart-bar-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Dice Roll Tracker</h1>
+        <p class="subtitle">Tap the number you rolled to track frequency</p>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode(1)">1 Die</button>
+            <button class="mode-btn" onclick="setMode(2)">2 Dice</button>
+        </div>
+
+        <div class="number-pad" id="numberPad"></div>
+
+        <button class="reset-btn" onclick="resetStats()">🔄 Reset All</button>
+
+        <div class="stats">
+            <h2>Roll Frequency</h2>
+            <div id="statsContainer"></div>
+            <div class="total-rolls">Total Rolls: <span id="totalRolls">0</span></div>
+            
+            <div class="chart-container">
+                <div class="chart-title">Frequency Chart</div>
+                <div class="bar-chart" id="barChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let mode = 1;
+        let rolls = {};
+        let totalRolls = 0;
+
+        function setMode(diceCount) {
+            mode = diceCount;
+            const buttons = document.querySelectorAll('.mode-btn');
+            buttons.forEach((btn, i) => {
+                btn.classList.toggle('active', i === diceCount - 1);
+            });
+            resetStats();
+            createNumberPad();
+        }
+
+        function createNumberPad() {
+            const pad = document.getElementById('numberPad');
+            pad.innerHTML = '';
+            
+            const range = mode === 1 ? [1, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+            
+            range.forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = 'number-btn';
+                btn.textContent = num;
+                btn.onclick = () => logRoll(num);
+                pad.appendChild(btn);
+            });
+        }
+
+        function logRoll(num) {
+            rolls[num] = (rolls[num] || 0) + 1;
+            totalRolls++;
+            updateStats();
+        }
+
+        function updateStats() {
+            const container = document.getElementById('statsContainer');
+            container.innerHTML = '';
+            
+            const range = mode === 1 ? [1, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+            const maxCount = Math.max(...Object.values(rolls), 1);
+            
+            range.forEach(num => {
+                const count = rolls[num] || 0;
+                const percentage = totalRolls > 0 ? (count / totalRolls * 100).toFixed(1) : 0;
+                const barWidth = maxCount > 0 ? (count / maxCount * 100) : 0;
+                
+                const item = document.createElement('div');
+                item.className = 'stat-item';
+                item.innerHTML = `
+                    <span class="stat-label">${num}</span>
+                    <div class="stat-value">
+                        <span class="stat-count">${count}</span>
+                        <span class="percentage">${percentage}%</span>
+                        <div class="stat-bar-container">
+                            <div class="stat-bar" style="width: ${barWidth}%;"></div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            
+            document.getElementById('totalRolls').textContent = totalRolls;
+            updateChart(range, maxCount);
+        }
+
+        function updateChart(range, maxCount) {
+            const chartContainer = document.getElementById('barChart');
+            chartContainer.innerHTML = '';
+            
+            // Calculate all percentages first
+            const percentages = {};
+            let maxPercentage = 0;
+            
+            range.forEach(num => {
+                const count = rolls[num] || 0;
+                const percentage = totalRolls > 0 ? (count / totalRolls * 100) : 0;
+                percentages[num] = percentage;
+                if (percentage > maxPercentage) {
+                    maxPercentage = percentage;
+                }
+            });
+            
+            // If no rolls yet, set a baseline
+            if (maxPercentage === 0) {
+                maxPercentage = 1;
+            }
+            
+            range.forEach(num => {
+                const count = rolls[num] || 0;
+                const percentage = percentages[num];
+                // Scale bars: highest percentage gets 100% height, others proportional
+                const heightPercent = (percentage / maxPercentage) * 100;
+                
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                
+                const barFill = document.createElement('div');
+                barFill.className = 'chart-bar-fill';
+                barFill.style.height = heightPercent + '%';
+                
+                if (count > 0) {
+                    const countSpan = document.createElement('span');
+                    countSpan.className = 'chart-bar-count';
+                    countSpan.textContent = percentage.toFixed(1) + '%';
+                    barFill.appendChild(countSpan);
+                }
+                
+                const label = document.createElement('div');
+                label.className = 'chart-bar-label';
+                label.textContent = num;
+                
+                bar.appendChild(barFill);
+                bar.appendChild(label);
+                chartContainer.appendChild(bar);
+            });
+        }
+
+        function resetStats() {
+            rolls = {};
+            totalRolls = 0;
+            updateStats();
+        }
+
+        // Initialize
+        createNumberPad();
+        updateStats();
+    </script>
+</body>
+</html>
